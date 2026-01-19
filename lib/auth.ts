@@ -94,3 +94,32 @@ export async function fetchWithToken(url: string, options: RequestInit = {}) {
     headers,
   });
 }
+
+// Fetch user profile with role
+export async function getUserProfile() {
+  try {
+    const baseUrl = process.env.NEXT_PUBLIC_API_BASE || 'http://localhost:4000';
+    const response = await fetchWithToken(`${baseUrl}/users/profile`);
+
+    if (!response.ok) {
+      throw new Error('Failed to fetch user profile');
+    }
+
+    return await response.json();
+  } catch (error) {
+    console.error('Error fetching user profile:', error);
+    return null;
+  }
+}
+
+// Check if user is admin
+export async function isUserAdmin(): Promise<boolean> {
+  try {
+    const profile = await getUserProfile();
+    const userRole = profile?.user?.role?.alias || profile?.user?.roleAlias;
+    return userRole === 'admin';
+  } catch (error) {
+    console.error('Error checking admin status:', error);
+    return false;
+  }
+}
